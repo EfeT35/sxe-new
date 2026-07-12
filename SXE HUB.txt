@@ -11388,14 +11388,16 @@ do
         end
         local h = petPos.Y
         local targetY = hrp.Position.Y
-        if h > 23.15 then targetY = 21
-        elseif h >= 11 and h <= 23.15 then targetY = 14.5
+        -- Land one floor below the brainrot's actual floor instead of its own floor
+        -- (2nd -> ground, 3rd -> 2nd), so the grab happens from underneath.
+        if h > 23.15 then targetY = 14.5
+        elseif h >= 11 and h <= 23.15 then targetY = -4
         elseif h >= -6.9 and h <= 8.9 then targetY = -4 end
         local _to = Vector3.new(petPos.X, targetY, petPos.Z)
         if Config.TpSettings and Config.TpSettings.BrainrotCarpet then
             -- Carpet to Brainrot: after the clone/grabble TP into the base, glide on
-            -- the carpet straight to the pet (uses live Walk To Brainrot Speed).
-            carpetGlideTo(petPos)
+            -- the carpet to one floor below the pet (uses live Walk To Brainrot Speed).
+            carpetGlideTo(_to)
         else
             local _route = computeRoute(hrp.Position, _to, nil)
             if not _route or #_route == 0 then _route = { _to } end

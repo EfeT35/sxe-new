@@ -4132,6 +4132,25 @@ function getClosestBaseSign(brainrotPart)
     return closestPart
 end
 
+-- Finds the Y height to land on when stealing from an upper floor: always one floor
+-- below the brainrot's actual floor (2nd -> 1st/ground, 3rd -> 2nd), read from the
+-- plot's own SecondFloor/ThirdFloor parts instead of a guessed constant.
+function getFloorLandingY(plotName, exactY, groundY)
+    local plots = Workspace:FindFirstChild("Plots")
+    local plot = plotName and plots and plots:FindFirstChild(plotName)
+    if not plot then return groundY end
+    local secondFloor = plot:FindFirstChild("SecondFloor", true)
+    local thirdFloor = plot:FindFirstChild("ThirdFloor", true)
+    local secondY = secondFloor and secondFloor:IsA("BasePart") and secondFloor.Position.Y or nil
+    local thirdY = thirdFloor and thirdFloor:IsA("BasePart") and thirdFloor.Position.Y or nil
+    if thirdY and exactY > (thirdY - 5) then
+        -- Brainrot is on the 3rd floor -> land one floor below, on the 2nd floor.
+        return secondY or groundY
+    end
+    -- Brainrot is on the 2nd floor (or SecondFloor/ThirdFloor parts weren't found) -> land on the ground floor.
+    return groundY
+end
+
 function riseToY(hrp, targetY)
     if not hrp then return end
     local MAX_TIME = 3
@@ -5602,8 +5621,11 @@ function runAutoSnipe()
             task.wait(0.05)
 
             if isSecondFloor then
-                -- Instant TP to floor height instead of a slow visible fly-up.
-                local targetY = signPart.Position.Y + 4
+                -- Instant TP one floor below the brainrot's actual floor (2nd -> ground,
+                -- 3rd -> 2nd) instead of a slow visible fly-up, and instead of always
+                -- dropping all the way to the ground.
+                local landingY = getFloorLandingY(targetPetData.plot, exactPos.Y, signPart.Position.Y)
+                local targetY = landingY + 4
                 hrp.CFrame = CFrame.lookAt(Vector3.new(tpPos.X, targetY, tpPos.Z), Vector3.new(tpPos.X, targetY, tpPos.Z) + LEFT)
                 hrp.AssemblyLinearVelocity = Vector3.zero
             end

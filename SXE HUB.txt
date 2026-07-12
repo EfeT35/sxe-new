@@ -5570,8 +5570,10 @@ function runAutoSnipe()
             local initialDist = (hrp.Position - tpPos).Magnitude
             isCloseBase = (initialDist <= 100) and isSecondFloor
             if Config.TpSettings.FlyTP then
-                -- Fly directly to the target base position (tpPos) facing LEFT, with obstacle avoidance
-                flyForwardTo(hrp, tpPos, LEFT, isSecondFloor and (signPart.Position.Y + 4) or nil, isCloseBase and (Config.TpSettings.FlyTPCloseSpeed or 75) or nil)
+                -- Fly directly to the target base position (tpPos) facing LEFT, with obstacle avoidance.
+                -- Stay at ground height even for second-floor targets (grab from below instead of
+                -- visibly flying up to the floor).
+                flyForwardTo(hrp, tpPos, LEFT, nil, isCloseBase and (Config.TpSettings.FlyTPCloseSpeed or 75) or nil)
             else
                 -- Teleport directly to the target base position (tpPos) facing LEFT
                 if hum and hum.Parent then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
@@ -5599,22 +5601,8 @@ function runAutoSnipe()
             end, 0.5)
             task.wait(0.05)
 
-            if isSecondFloor and hrp.Position.Y < (signPart.Position.Y + 2) then
-                -- Smooth and slow fly up at a safe distance (tpPos is 15-20 studs away)
-                local startY = hrp.Position.Y
-                local targetY = signPart.Position.Y + 4
-                local riseTime = isCloseBase and 5.0 or 1.2
-                local elapsed = 0
-                while elapsed < riseTime and hrp.Parent do
-                    elapsed = elapsed + RunService.Heartbeat:Wait()
-                    local t = math.min(elapsed / riseTime, 1)
-                    local currentY = startY + (targetY - startY) * t
-                    hrp.CFrame = CFrame.lookAt(Vector3.new(tpPos.X, currentY, tpPos.Z), Vector3.new(tpPos.X, currentY, tpPos.Z) + LEFT)
-                    hrp.AssemblyLinearVelocity = Vector3.zero
-                end
-                hrp.CFrame = CFrame.lookAt(Vector3.new(tpPos.X, targetY, tpPos.Z), Vector3.new(tpPos.X, targetY, tpPos.Z) + LEFT)
-                hrp.AssemblyLinearVelocity = Vector3.zero
-            end
+            -- No visible rise to the second floor: stay grounded here and let the clone-push
+            -- maneuver below, plus the CFrame snap during the hold, reach the target from underneath.
             if isSecondFloor or not _G._isTargetPlotUnlocked(targetPetData.plot) then
                 prepMiniTpTool(hum, hrp)
                 waitSecondsHeartbeat(0.05)

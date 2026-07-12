@@ -5601,8 +5601,12 @@ function runAutoSnipe()
             end, 0.5)
             task.wait(0.05)
 
-            -- No visible rise to the second floor: stay grounded here and let the clone-push
-            -- maneuver below, plus the CFrame snap during the hold, reach the target from underneath.
+            if isSecondFloor then
+                -- Instant TP to floor height instead of a slow visible fly-up.
+                local targetY = signPart.Position.Y + 4
+                hrp.CFrame = CFrame.lookAt(Vector3.new(tpPos.X, targetY, tpPos.Z), Vector3.new(tpPos.X, targetY, tpPos.Z) + LEFT)
+                hrp.AssemblyLinearVelocity = Vector3.zero
+            end
             if isSecondFloor or not _G._isTargetPlotUnlocked(targetPetData.plot) then
                 prepMiniTpTool(hum, hrp)
                 waitSecondsHeartbeat(0.05)

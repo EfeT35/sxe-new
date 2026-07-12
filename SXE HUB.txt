@@ -11902,8 +11902,10 @@ do
         end
 
         healConn:Disconnect()
-        armSteal(pet)
-        _cloneFired = true
+        -- Don't arm the steal yet: doing it here (while still at the 2nd-floor sky
+        -- point) lets the auto-steal engine grab immediately, before goToBrainrot
+        -- below has a chance to reposition one floor under the brainrot. Arm only
+        -- once we're actually in the one-floor-below landing spot.
 
         local _ahrp = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
         local _clonePos = (_ahrp and _ahrp.Parent and _ahrp.Position) or destPos
@@ -11953,7 +11955,12 @@ do
                 end
             end
             if _caConn then _caConn:Disconnect() end
-            if _cloneSucceeded then goToBrainrot(petPos) end
+            if _cloneSucceeded then
+                goToBrainrot(petPos)
+                -- Now that we're positioned one floor below the brainrot, arm the steal.
+                armSteal(pet)
+                _cloneFired = true
+            end
         else
             if _caConn then _caConn:Disconnect() end
         end

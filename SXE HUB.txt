@@ -11390,11 +11390,19 @@ do
         local targetY = hrp.Position.Y
         -- Land one floor below the brainrot's actual floor instead of its own floor
         -- (2nd -> ground, 3rd -> 2nd), so the grab happens from underneath.
+        local isElevatedTarget = h > 8.9
         if h > 23.15 then targetY = 14.5
         elseif h >= 11 and h <= 23.15 then targetY = -4
         elseif h >= -6.9 and h <= 8.9 then targetY = -4 end
         local _to = Vector3.new(petPos.X, targetY, petPos.Z)
-        if Config.TpSettings and Config.TpSettings.BrainrotCarpet then
+        if isElevatedTarget then
+            -- There's no walkable path down from the upper balcony to a floor below
+            -- (solid floor in between, no stairs that way) -- a routed walk/glide just
+            -- gets stuck there. Jump straight there with a CFrame teleport instead,
+            -- which ignores collision.
+            hrp.CFrame = CFrame.new(_to)
+            hrp.AssemblyLinearVelocity = Vector3.zero
+        elseif Config.TpSettings and Config.TpSettings.BrainrotCarpet then
             -- Carpet to Brainrot: after the clone/grabble TP into the base, glide on
             -- the carpet to one floor below the pet (uses live Walk To Brainrot Speed).
             carpetGlideTo(_to)

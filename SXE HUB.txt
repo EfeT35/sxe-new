@@ -5620,13 +5620,13 @@ function runAutoSnipe()
             end, 0.5)
             task.wait(0.05)
 
+            local landingY = nil
             if isSecondFloor then
                 -- Instant TP one floor below the brainrot's actual floor (2nd -> ground,
                 -- 3rd -> 2nd) instead of a slow visible fly-up, and instead of always
                 -- dropping all the way to the ground.
-                local landingY = getFloorLandingY(targetPetData.plot, exactPos.Y, signPart.Position.Y)
-                local targetY = landingY + 4
-                hrp.CFrame = CFrame.lookAt(Vector3.new(tpPos.X, targetY, tpPos.Z), Vector3.new(tpPos.X, targetY, tpPos.Z) + LEFT)
+                landingY = getFloorLandingY(targetPetData.plot, exactPos.Y, signPart.Position.Y) + 4
+                hrp.CFrame = CFrame.lookAt(Vector3.new(tpPos.X, landingY, tpPos.Z), Vector3.new(tpPos.X, landingY, tpPos.Z) + LEFT)
                 hrp.AssemblyLinearVelocity = Vector3.zero
             end
             if isSecondFloor or not _G._isTargetPlotUnlocked(targetPetData.plot) then
@@ -5698,11 +5698,17 @@ function runAutoSnipe()
                 hrp.AssemblyLinearVelocity = Vector3.zero
                 hrp.AssemblyAngularVelocity = Vector3.zero
                 pcall(function()
-                    hrp.CFrame = CFrame.new(targetPart.Position)
+                    if landingY then
+                        -- Stay one floor below (grab from underneath) instead of snapping
+                        -- up to the brainrot's own floor.
+                        hrp.CFrame = CFrame.new(targetPart.Position.X, landingY, targetPart.Position.Z)
+                    else
+                        hrp.CFrame = CFrame.new(targetPart.Position)
+                    end
                 end)
                 RunService.Heartbeat:Wait()
             end
-            
+
             -- Post-steal stabilization / platform fallback
             if isSecondFloor then
                 local plat = Instance.new("Part")

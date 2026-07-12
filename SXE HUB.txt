@@ -3528,8 +3528,8 @@ function setStealMode(mode)
     if _G.SXEStealMode then pcall(_G.SXEStealMode, mode) end
 end
 
--- Create the Bottom Steal HUD matching 
-local hudGui = playerGui:FindFirstChild("AutoStealCurrentTargetHUD")
+-- Create the Bottom Steal HUD matching
+hudGui = playerGui:FindFirstChild("AutoStealCurrentTargetHUD")
 if hudGui then hudGui:Destroy() end
 hudGui = Instance.new("ScreenGui")
 hudGui.Name = "AutoStealCurrentTargetHUD"
@@ -3550,7 +3550,7 @@ local STEALBAR = {
 }
 
 local mobileScale = UIS.TouchEnabled and 0.6 or 1
-local targetHud = Instance.new("Frame", hudGui)
+targetHud = Instance.new("Frame", hudGui)
 targetHud.Name = "CurrentTargetHUD"
 targetHud.AnchorPoint = Vector2.new(0.5, 1)
 targetHud.Size = UDim2.new(0, 230 * mobileScale, 0, 46 * mobileScale)
@@ -8920,6 +8920,17 @@ panels["Command Cooldowns"],panels["CooldownBody"]=makeQuickPanel("SXE HUB PRIVA
 panels["Actions"],panels["ActionsBody"]=makeQuickPanel("SXE HUB PRIVAT\nActions",UDim2.new(0,230,0,340),UDim2.new(0.5,505,1,-415))
 panels["Steal Panel"],panels["StealBody"]=makeQuickPanel("SXE HUB PRIVAT\nSteal Panel",UDim2.new(0,235,0,300),UDim2.new(1,-300,1,-385))
 panels["Steal Target"],panels["TargetBody"]=makeQuickPanel("SXE HUB PRIVAT\nSteal Target",UDim2.new(0,320,0,380),UDim2.new(1,-330,0,85))
+if targetHud then
+    local hudH = 46 * (UIS.TouchEnabled and 0.6 or 1)
+    targetHud.Parent = panels["Steal Target"]
+    targetHud.AnchorPoint = Vector2.new(0, 0)
+    targetHud.Position = UDim2.new(0, 6, 0, 46)
+    targetHud.Size = UDim2.new(1, -12, 0, hudH)
+    targetHud.ZIndex = 10
+    panels["TargetBody"].Position = UDim2.new(0, 6, 0, 46 + hudH + 6)
+    panels["TargetBody"].Size = UDim2.new(1, -12, 1, -(56 + hudH))
+    if hudGui then hudGui:Destroy() end
+end
 actionSettingsPanel,actionSettingsBody=makeQuickPanel("SXE HUB PRIVAT\nAction Settings",UDim2.new(0,230,0,370),UDim2.new(0.5,745,1,-440))
 actionSettingsPanel.Visible=false
 tpSpeedSettingsPanel,tpSpeedSettingsBody=makeQuickPanel("SXE HUB PRIVAT\nTP & Clone Settings",UDim2.new(0,235,0,325),UDim2.new(0.5,745,1,-440))
